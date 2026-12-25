@@ -1,0 +1,142 @@
+name: Build Android APK & AAB (ERRO MUSIC)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-android:
+    name: Build APK & Play Store AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup JDK 21 (Capacitor 7 / API 35)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install web dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Build production web bundle (dist/)
+        run: npm run build
+
+      - name: Install Capacitor & native plugins
+        run: |
+          npm install --no-save --no-audit --no-fund --legacy-peer-deps \
+            @capacitor/core@^7.0.0 \
+            @capacitor/cli@^7.0.0 \
+            @capacitor/android@^7.0.0 \
+            @capacitor/app@^7.0.0 \
+            @capacitor/haptics@^7.0.0 \
+            @capacitor/screen-orientation@^7.0.0 \
+            @capacitor/status-bar@^7.0.0 \
+            @capacitor/splash-screen@^7.0.0 \
+            @capacitor-community/keep-awake
+
+      - name: Generate Android project preserving ERRO MUSIC native config
+        run: |
+          mkdir -p /tmp/erromusic-android-backup
+          if [ -f android/app/src/main/AndroidManifest.xml ]; then
+            cp android/app/src/main/AndroidManifest.xml /tmp/erromusic-android-backup/AndroidManifest.xml
+          fi
+          if [ -f android/app/src/main/java/com/errostudios/erotiles/MainActivity.java ]; then
+            cp android/app/src/main/java/com/errostudios/erotiles/MainActivity.java /tmp/erromusic-android-backup/MainActivity.java
+          fi
+
+          rm -rf android
+          npx cap add android
+
+          if [ -f /tmp/erromusic-android-backup/AndroidManifest.xml ]; then
+            cp /tmp/erromusic-android-backup/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          fi
+          if [ -f /tmp/erromusic-android-backup/MainActivity.java ]; then
+            mkdir -p android/app/src/main/java/com/errostudios/erotiles
+            cp /tmp/erromusic-android-backup/MainActivity.java android/app/src/main/java/com/errostudios/erotiles/MainActivity.java
+          fi
+
+      - name: Apply ERRO MUSIC launcher icons
+        run: |
+          LAUNCHER="public/assets/aistudio/launcher_192_2be43c5e.png"
+          BG="public/assets/aistudio/adaptive_background_ded13a38.png"
+          FG="public/assets/aistudio/adaptive_foreground_7542bc95.png"
+
+          if [ -f "$LAUNCHER" ]; then
+            for dir in android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi; do
+              mkdir -p "$dir"
+              case "$dir" in
+                *mdpi)    SIZE=48;  ASIZE=108 ;;
+                *hdpi)    SIZE=72;  ASIZE=162 ;;
+                *xhdpi)   SIZE=96;  ASIZE=216 ;;
+                *xxhdpi)  SIZE=144; ASIZE=324 ;;
+                *xxxhdpi) SIZE=192; ASIZE=432 ;;
+              esac
+              if command -v convert >/dev/null 2>&1; then
+                convert "$LAUNCHER" -resize "${SIZE}x${SIZE}" "$dir/ic_launcher.png"
+                convert "$LAUNCHER" -resize "${SIZE}x${SIZE}" "$dir/ic_launcher_round.png"
+                [ -f "$BG" ] && convert "$BG" -resize "${ASIZE}x${ASIZE}" "$dir/ic_launcher_background.png" || true
+                [ -f "$FG" ] && convert "$FG" -resize "${ASIZE}x${ASIZE}" "$dir/ic_launcher_foreground.png" || true
+              else
+                cp "$LAUNCHER" "$dir/ic_launcher.png"
+                cp "$LAUNCHER" "$dir/ic_launcher_round.png"
+                [ -f "$BG" ] && cp "$BG" "$dir/ic_launcher_background.png" || true
+                [ -f "$FG" ] && cp "$FG" "$dir/ic_launcher_foreground.png" || true
+              fi
+            done
+          fi
+
+      - name: Sync web bundle & plugins into Android
+        run: npx cap sync android
+
+      - name: Build Debug APK (install directly on Android)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Build Release AAB (Google Play Store)
+        working-directory: android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > app/erromusic-release.jks
+            ./gradlew bundleRelease --no-daemon \
+              -Pandroid.injected.signing.store.file="$(pwd)/app/erromusic-release.jks" \
+              -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          else
+            echo "Secrets de keystore não configurados — gerando AAB sem assinatura para assinar depois."
+            ./gradlew bundleRelease --no-daemon
+          fi
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ERRO-MUSIC-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      - name: Upload Play Store AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ERRO-MUSIC-release-aab
+          path: android/app/build/outputs/bundle/release/*.aab
+          retention-days: 30

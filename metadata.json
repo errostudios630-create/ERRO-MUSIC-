@@ -1,0 +1,6 @@
+{
+  "name": "E-RO TILES — ERROSTUDIOS",
+  "description": "Jogo mobile rítmico de alta performance com modo escalada infinita, motor Web Audio sem atraso, Passe de Batalha completo e economia ER. Criado por ERROSTUDIOS (Gabriel Vianna de Assis / ERROHARKER).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

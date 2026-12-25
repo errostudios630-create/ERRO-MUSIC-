@@ -1,0 +1,105 @@
+{
+  "appName": "ERRO MUSIC",
+  "studio": "ERROSTUDIOS (E-ro Studios)",
+  "creator": "Gabriel Vianna de Assis (ERROHARKER)",
+  "appId": "com.errostudios.erotiles",
+  "version": "2.1.0",
+  "video": {
+    "intro": "/assets/video/intro.mp4"
+  },
+  "icons": {
+    "launcher": "/assets/aistudio/launcher_192_2be43c5e.png",
+    "adaptiveBackground": "/assets/aistudio/adaptive_background_ded13a38.png",
+    "adaptiveForeground": "/assets/aistudio/adaptive_foreground_7542bc95.png"
+  },
+  "songs": [
+    {
+      "id": "falling-petals",
+      "title": "Falling Petals",
+      "genre": "ALTERNATIVE",
+      "difficulty": "Normal",
+      "fileSizeMb": 1.3,
+      "audio": "/assets/aistudio/Falling_Petals__ef65e710__3695126c.mp3"
+    },
+    {
+      "id": "shadow-dance",
+      "title": "Shadow Dance",
+      "genre": "HIP HOP",
+      "difficulty": "Hard",
+      "fileSizeMb": 1.6,
+      "audio": "/assets/aistudio/Shadow_Dance__f272ac4e__2f2c7345.mp3"
+    },
+    {
+      "id": "follow-the-signs",
+      "title": "Follow The Signs",
+      "genre": "HIP HOP",
+      "difficulty": "Normal",
+      "fileSizeMb": 1.6,
+      "audio": "/assets/aistudio/Follow_The_Signs__f3bd7593__41fb957a.mp3"
+    },
+    {
+      "id": "how-much",
+      "title": "How Much",
+      "genre": "POP",
+      "difficulty": "Normal",
+      "fileSizeMb": 1.9,
+      "audio": "/assets/aistudio/How_Much__a5b57d5d__2329bef3.mp3"
+    },
+    {
+      "id": "adagio-strings",
+      "title": "Adagio Strings",
+      "genre": "ALTERNATIVE",
+      "difficulty": "Normal",
+      "fileSizeMb": 2.2,
+      "audio": "/assets/aistudio/Adagio_Strings__1a5d19ba__998e81a4.mp3"
+    },
+    {
+      "id": "clear-my-mind",
+      "title": "Clear My Mind",
+      "genre": "POP",
+      "difficulty": "Normal",
+      "fileSizeMb": 2.3,
+      "audio": "/assets/aistudio/Clear_My_Mind__816a9a59__9bb2a714.mp3"
+    },
+    {
+      "id": "machine-revolution",
+      "title": "Machine Revolution",
+      "genre": "ROCK",
+      "difficulty": "Extreme",
+      "fileSizeMb": 2.4,
+      "audio": "/assets/aistudio/Machine_Revolution__90699179__51edb749.mp3"
+    },
+    {
+      "id": "flawless-facade",
+      "title": "Flawless Facade",
+      "genre": "ROCK",
+      "difficulty": "Hard",
+      "fileSizeMb": 2.5,
+      "audio": "/assets/aistudio/Flawless_Facade__e59f0ef5__fa0a5878.mp3"
+    },
+    {
+      "id": "neon-awake",
+      "title": "Neon Awake",
+      "genre": "ELECTRONIC",
+      "difficulty": "Hard",
+      "fileSizeMb": 2.6,
+      "audio": "/assets/aistudio/Neon_Awake__8bbf0a26__05bb3ece.mp3"
+    },
+    {
+      "id": "breaking-free",
+      "title": "Breaking Free",
+      "genre": "ELECTRONIC",
+      "difficulty": "Extreme",
+      "fileSizeMb": 3.5,
+      "audio": "/assets/aistudio/Breaking_Free__3cda32c0__dc2d9ad2.mp3"
+    },
+    {
+      "id": "forro-boys-acabou-speed-up",
+      "title": "Acabou (Speed Up)",
+      "genre": "BRASIL",
+      "difficulty": "Hard",
+      "fileSizeMb": 3.6,
+      "audio": "/assets/aistudio/FORR__BOYS-ACABOU_SPEED_UP_____M4A_128K__7e168b53.m4a"
+    }
+  ]
+}
